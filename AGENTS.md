@@ -123,3 +123,13 @@ Treat `fonts/` as disposable build output. Do not commit generated churn unless 
 - Verify the changed files with `git diff --check`, `git diff --stat`, or `git status --short`.
 - Run the smallest relevant validation commands and report anything skipped.
 - Call out generated files and submodule changes explicitly.
+
+## Workspace Cleanup
+
+When the user asks to clean this repository, default to keeping only clean Git-tracked source files: ensure intended changes are committed first, inspect untracked and ignored paths with `git status --ignored -s`, and move all disposable build outputs, caches, and workspace-local toolchains to the Recycle Bin (following the global deletion policy; never modify or delete Git-tracked files):
+
+- Temporary directories and tool caches: `.tmp/`, `.ruff_cache/`, `.uv-cache/`, `__pycache__/`, `*.pyc`
+- Workspace-local toolchains and virtual environments: `.venv/`, `tools/` (e.g. local `uv` binaries/archives), `FontPatcher/`, `maple-font-page/node_modules/`
+- Disposable generated outputs and downloaded CJK caches: `fonts/`, `source/cjk/cn/static/` (and other gitignored generated `.ttf`/`.otf`/`.vfc` files outside tracked sources)
+
+Do not delete local secret/environment files (such as `.env*`) if present, and do not touch paths outside this repository unless explicitly requested. Verify `git status --ignored -s` is clean afterwards; recreate the local environment via `uv sync` when resuming local builds.
